@@ -14,11 +14,16 @@ export interface Release {
 
 const REPO = "srwalkerb/transcribe-app";
 
+function githubHeaders(): HeadersInit {
+  const token = process.env.GITHUB_TOKEN;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function getLatestRelease(): Promise<Release | null> {
   try {
     const res = await fetch(
       `https://api.github.com/repos/${REPO}/releases/latest`,
-      { next: { revalidate: 300 } } // cache 5 min
+      { headers: githubHeaders(), next: { revalidate: 300 } }
     );
     if (!res.ok) return null;
     return res.json();
@@ -31,7 +36,7 @@ export async function getAllReleases(): Promise<Release[]> {
   try {
     const res = await fetch(
       `https://api.github.com/repos/${REPO}/releases`,
-      { next: { revalidate: 300 } }
+      { headers: githubHeaders(), next: { revalidate: 300 } }
     );
     if (!res.ok) return [];
     return res.json();
